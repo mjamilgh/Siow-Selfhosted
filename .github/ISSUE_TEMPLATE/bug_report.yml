@@ -1,0 +1,80 @@
+name: Bug report
+description: Something in Siow does not work the way it should
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do **not** include real server addresses, invitation
+        codes, passwords, tokens, certificates, private keys, or other people's messages
+        or personal data. Use example values (like `chat.example.com`) instead.
+        Security vulnerabilities do not belong here — use the Security tab instead.
+  - type: dropdown
+    id: product
+    attributes:
+      label: Which product?
+      options:
+        - Siow Host (Windows)
+        - Siow Host standalone server
+        - Siow Client (Windows)
+        - Siow for Android
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Siow version
+      description: For example 1.0.0. For Android, include the version shown in the app if you can.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: For example Windows 11, or Android 14 on a Pixel 8.
+      placeholder: "Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What did you see, including any error message (with personal details removed)?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps that reliably triggers the problem.
+      placeholder: |
+        1. Open Siow Client
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else?
+      description: >
+        Setup details that might matter (LAN or internet server, reverse proxy, TURN,
+        overlay network), and whether it worked in an earlier version.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed server addresses, invitation codes, credentials, and personal data from this report.
+          required: true
+        - label: I checked the Troubleshooting guide and existing issues for the same problem.
+          required: true

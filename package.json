@@ -4,12 +4,22 @@
   "version": "1.0.0",
   "description": "Self-hosted private chat, voice, and screen sharing for small groups",
   "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mjamilgh/Siow-Selfhosted.git"
+  },
+  "homepage": "https://github.com/mjamilgh/Siow-Selfhosted#readme",
+  "bugs": {
+    "url": "https://github.com/mjamilgh/Siow-Selfhosted/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:client": "tsc -b && vite build --mode client",
-    "build:server": "tauri build --config src-tauri/tauri.server.conf.json",
     "build:installer:client": "tauri build --config src-tauri/tauri.client.conf.json",
     "preview": "vite preview",
     "tauri": "tauri",
@@ -17,6 +27,7 @@
     "tauri:build": "tauri build",
     "test:server": "cargo test --manifest-path src-tauri/Cargo.toml --features host-edition --test server_integration",
     "typecheck": "tsc -b --noEmit",
+    "test:unit": "node --input-type=module -e \"import { readdirSync } from 'node:fs'; import { spawnSync } from 'node:child_process'; for (const f of readdirSync('e2e').filter((f) => f.endsWith('.unit.mjs')).sort()) { console.log(f); const r = spawnSync(process.execPath, ['e2e/' + f], { stdio: 'inherit' }); if (r.status) process.exit(r.status); }\"",
     "build:installer:host": "tauri build --config src-tauri/tauri.server.conf.json"
   },
   "dependencies": {

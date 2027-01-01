@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/mjamilgh/Siow-Selfhosted/security/advisories/new
+    about: Please report security issues privately through GitHub Security Advisories, not as a public issue. See SECURITY.md.
+  - name: Documentation and troubleshooting
+    url: https://github.com/mjamilgh/Siow-Selfhosted/blob/main/docs/README.md
+    about: Guides for users, hosts, and developers, including a troubleshooting page.

@@ -1,8 +1,6 @@
 # Sound Effects & Notification Settings
 
-Last updated: 2026-12-22
-
-Siow's social sound layer is a local-only, synthesized Web Audio system. It
+Siow's sound layer is a local-only, synthesized Web Audio system. It
 does not download or bundle audio assets, does not touch the microphone, and
 never sends audio through WebRTC or the server. Existing desktop notifications
 (`DesktopSettings` and the native `desktopNotify` bridge) are unchanged; the
@@ -167,29 +165,23 @@ Persian values use Persian digits for percentages via `formatNumber`.
 `e2e/social.unit.mjs` checks key parity and presence, and
 `e2e/security.unit.mjs` (23/23) re-checks EN/FA dictionary parity.
 
-## 8. Tests
+## 8. Test coverage
 
-- `node e2e/social.unit.mjs` — sound checks **141/141** passed (defaults,
-  normalization, dedupe/grouping, DND suppression, preview, teardown/arm,
-  recipes/mapping, settings merging).
-- `node e2e/social.e2e.mjs` — **10/10 steps passed**. The browser E2E
-  instruments `AudioContext.prototype.createOscillator` (recording
-  `frequency.setValueAtTime` / `exponentialRampToValueAtTime` into
-  `window.__audioLog`) and asserts scheduled recipe frequencies for previews,
-  message/mention sounds, DND suppression, `respectDnd` off, self join/leave,
-  grouped remote joins, share start/stop, disconnect/reconnect and explicit
-  leave. It also verifies the Sounds tab defaults, keyboard volume change,
-  persistence across reload, restore defaults toast, disabled state, DND status
-  text and localized Persian UI. No real microphone or audio device is used
-  (Chromium fake media devices only; no real capture).
-- `npm run typecheck` — passed (0 diagnostics).
+- `node e2e/social.unit.mjs` — sound defaults, normalization, dedupe/grouping,
+  Do Not Disturb suppression, preview, teardown/arm, recipes/mapping, and settings
+  merging.
+- `node e2e/social.e2e.mjs` — browser end-to-end that records scheduled Web Audio
+  oscillator parameters and checks preview, message/mention, Do Not Disturb,
+  self join/leave, grouped remote joins, share start/stop, disconnect/reconnect,
+  and explicit-leave sounds, plus the Sounds tab UI in English and Persian. No real
+  microphone or audio device is used.
+- `npm run typecheck` — frontend type-check.
 
 ## 9. Known limitations
 
-- Verification is by scheduled Web Audio parameters in a headless browser, not
-  by acoustically measuring speakers or OS mixer volume. Actual audibility
-  depends on the system output device, browser autoplay unlock, and user
-  volume.
+- Audibility depends on the system output device, browser autoplay unlock, and
+  user volume; automated tests check scheduled Web Audio parameters, not actual
+  speaker output.
 - Browser autoplay policies require a prior user gesture before the first
   sound; events before any gesture are dropped rather than queued.
 - The app uses its own DND state (`desktop.dnd`, toggled in the sidebar and

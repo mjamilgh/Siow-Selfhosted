@@ -167,8 +167,9 @@ additive and preserve accounts, messages and uploads.
 If you suspect the host was compromised or a private key leaked:
 
 1. Stop the server and disconnect it from the network if necessary.
-2. Change the owner password and any other admin credentials; revoke/invalidate sessions by rotating
-   session secrets or restoring from a known-good backup.
+2. Change the owner password and any other admin credentials, and revoke active sessions (sessions
+   are server-side records the owner can revoke; there is no separate session-signing secret to
+   rotate). If you cannot trust the current database, restore from a known-good backup instead.
 3. Replace the TLS certificate and private key (new key pair) and revoke the old certificate if it
    was publicly trusted.
 4. Review members, invitations, and channel permissions; remove unknown accounts.

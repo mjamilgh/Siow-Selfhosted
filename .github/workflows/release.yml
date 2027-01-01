@@ -20,9 +20,16 @@ env:
   JAVA_VERSION: "17"
 
 jobs:
+  test:
+    name: Run CI checks on the release tag
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ inputs.tag }}
+
   prepare:
     name: Validate tag and release state
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
@@ -50,19 +57,26 @@ jobs:
             exit 1
           fi
 
-      - name: Validate version files and signing secrets
+      - name: Validate version files
         id: version
         shell: bash
         env:
           TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          node scripts/release/verify-version.mjs "$TAG" >> "$GITHUB_OUTPUT"
+
+      # Kept separate from the step above so signing secrets are never in the
+      # environment of a step that runs repository code.
+      - name: Check signing secrets are configured
+        shell: bash
+        env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          node scripts/release/verify-version.mjs "$TAG" >> "$GITHUB_OUTPUT"
-
           missing=()
           for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
             if [[ -z "${!name:-}" ]]; then
@@ -76,7 +90,8 @@ jobs:
 
   windows-client:
     name: Build Windows client installer
-    needs: prepare
+    needs: [prepare, test]
+    timeout-minutes: 90
     runs-on: windows-latest
     steps:
       - name: Check out requested tag
@@ -129,7 +144,8 @@ jobs:
 
   windows-host:
     name: Build Windows host installer and standalone server
-    needs: prepare
+    needs: [prepare, test]
+    timeout-minutes: 120
     runs-on: windows-latest
     steps:
       - name: Check out requested tag
@@ -216,7 +232,8 @@ jobs:
 
   android-client:
     name: Build signed Android release APK and AAB
-    needs: prepare
+    needs: [prepare, test]
+    timeout-minutes: 90
     runs-on: ubuntu-latest
     steps:
       - name: Check out requested tag
@@ -311,6 +328,7 @@ jobs:
     name: Verify assets and publish GitHub Release
     needs: [prepare, windows-client, windows-host, android-client]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
     steps:

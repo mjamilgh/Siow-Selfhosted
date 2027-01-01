@@ -166,7 +166,8 @@ the sidebar (only the host's own session sees it).
 - **CGNAT and restrictive ISPs** — explains the CGNAT situation and overlay/reverse-proxy options.
 - **Invitation codes** — create single-use 8-character codes with **New invite code**. Copy a code and
   send it privately to one friend. Each code creates exactly one account; a failed registration does
-  not consume the code. Revoke unused codes at any time.
+  not consume the code. Codes created here do not expire on their own, so revoke any code you no
+  longer want used — you can revoke unused codes at any time.
 - **Members (n/max)** — list of accounts with owner badge and online status.
 - **Data folder** — shows the server data directory (`%APPDATA%\com.siow.host`) and has **Open data
   folder**.
@@ -193,8 +194,13 @@ A network-reachable Siow Host needs a certificate that:
 
 - is issued for the exact domain name or IP address that clients use (a DNS or IP subjectAltName),
 - is currently valid (not expired, not yet valid), and
-- is **trusted by the computers that connect** — for example a free certificate from Let's Encrypt
+- is **trusted by the devices that connect** — for example a free certificate from Let's Encrypt
   (or another ACME CA), or a private CA whose root is installed in the trust store of every client.
+  One exception matters: the Android app trusts only the Android *system* trust store, so a private
+  CA that a user installs on their phone is **not** trusted by the app. If Android members will
+  join, prefer a publicly trusted certificate (for a hostname that resolves to your LAN address if
+  needed) or an overlay network that issues one — see the
+  [Android Guide](ANDROID_GUIDE.md#3-certificates-and-lan-servers).
 
 The certificate file must be a PEM certificate or full chain; the private key file must be an
 unencrypted PEM key (PKCS#1, PKCS#8 or SEC1, exactly one key) matching the certificate. Siow Host
@@ -209,8 +215,9 @@ reverse proxy of your choice and point Siow Host at the PEM files:
   `https://chat.example.com` and forwards to Siow on `127.0.0.1:8787` (preferably with TLS on the
   loopback listener too). Siow Host only accepts ports 1024–65535, so port 443 requires a proxy.
 - **Overlay networks (Tailscale / ZeroTier):** HTTPS is still required. Use a certificate for the
-  overlay name (for example a Tailscale-issued certificate for the machine's MagicDNS name) or a
-  private CA installed on every client; plain `http://` overlay addresses are rejected.
+  overlay name (for example a Tailscale-issued certificate for the machine's MagicDNS name). A
+  private CA installed on clients can work for Windows, but not for the Android app (system trust
+  store only). Plain `http://` overlay addresses are rejected.
 
 Renewal is automatic without restarting the server: write the renewed PEM files to the **same paths**
 your ACME client already uses; Siow checks them every 30 seconds and hot-reloads a valid pair. An

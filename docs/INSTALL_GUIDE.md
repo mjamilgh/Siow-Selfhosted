@@ -64,7 +64,7 @@ The same flags work for `Siow-Client-Setup-x64-<version>.exe`.
   unknown-publisher warning; choose *More info → Run anyway* only after confirming the SHA-256 hash
   matches `SHA256SUMS.txt`. For public distribution, sign the installers with your own code-signing
   certificate.
-- **Android release builds are signed** with the release key (APK Signature Scheme v2/v3 and a
+- **Android release builds are signed** with the release key (APK Signature Scheme v2 and a
   signed AAB). Verify with `apksigner verify --verbose Siow-Android-1.0.0.apk` and `jarsigner
   -verify Siow-Android-1.0.0.aab`. Android only installs updates signed with the same key.
 
@@ -88,8 +88,10 @@ TCP port (default **8787**).
 - **Certificate requirements:** valid (not expired, not yet valid), one or more DNS or IP
   subjectAltNames matching the address clients use, matching unencrypted PEM private key, and
   **trusted by the devices that connect** — a publicly trusted CA such as Let's Encrypt, or a private
-  CA installed in the trust store of every client device. A certificate that does not include the
-  LAN IP or hostname is rejected by LAN clients they connect from. Self-signed certificates work
+  CA installed in the trust store of every client device. Note the Android exception below: the
+  Android app trusts only the Android *system* trust store, so a user-installed private CA does not
+  work there. A certificate that does not include the exact LAN IP or hostname clients type is
+  rejected. Self-signed certificates work
   only for the Host's own app window (Siow Host pins that window to its own active certificate on
   `127.0.0.1:<port>`) and are rejected by ordinary remote clients.
 - **Renewal without restart:** replace the certificate and key files in place (for example with an
@@ -163,15 +165,19 @@ first start:
 ## 5. LAN and remote access (summary)
 
 - **LAN without a public domain:** use a certificate whose SAN includes the LAN IP or hostname
-  clients type (for example `192.168.1.20` or `siow.lan`), install any private CA root on every
-  client device, and allow the Siow TCP port through Windows Firewall on the Private profile. No
-  router port forwarding is needed. Full steps: [Network Guide — LAN setup](NETWORK_GUIDE.md#lan-setup-without-a-public-domain).
+  clients type (for example `192.168.1.20` or `siow.lan`) and allow the Siow TCP port through
+  Windows Firewall on the Private profile. No router port forwarding is needed. A private CA can
+  work for Windows clients if its root is installed in Windows' trust store, but **not** for the
+  Android app, which trusts only the Android system store — for Android, use a publicly trusted
+  certificate for a hostname that resolves to the LAN address, or an overlay network that issues
+  one (see [Android Guide](ANDROID_GUIDE.md#3-certificates-and-lan-servers)). Full steps:
+  [Network Guide — LAN setup](NETWORK_GUIDE.md#lan-setup-without-a-public-domain).
 - **Remote internet:** requires a domain/public address, DNS, a valid trusted certificate, Windows
   Firewall, and router port forwarding (or a reverse proxy on 443). **NAT/CGNAT:** if your ISP uses
   CGNAT, port forwarding cannot work; use an overlay network with HTTPS or a reachable reverse
   proxy. **TURN:** Siow does not bundle or require TURN; voice/screen calls use direct WebRTC first,
   and TURN must be separately configured and reachable if direct connections fail. Full steps:
-  [Network Guide — Remote self-hosting](NETWORK_GUIDE.md#remote-self-hosting-over-the-internet).
+  [Network Guide — Remote self-hosting](NETWORK_GUIDE.md#remote-self-hosting-over-the-internet-own-domain--dns-requirements).
 
 ## 6. Uninstalling and your data
 
@@ -216,6 +222,6 @@ paths configured in `settings.json`. See [Security and Backup](SECURITY_BACKUP.m
 - **Friends outside your LAN cannot connect:** check Windows Firewall, router port forwarding, and
   CGNAT — see the [Network Guide](NETWORK_GUIDE.md).
 - **Voice connects but no audio across restrictive networks:** direct WebRTC failed; configure a
-  separately reachable TURN relay — see the [Network Guide](NETWORK_GUIDE.md#optional-self-hosted-turn-relay-coturn--not-required-for-direct-p2p).
+  separately reachable TURN relay — see the [Network Guide](NETWORK_GUIDE.md#5-optional-self-hosted-turn-relay-coturn--not-required-for-direct-p2p).
 
 For the full matrix, see [Troubleshooting](TROUBLESHOOTING.md).

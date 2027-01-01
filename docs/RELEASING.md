@@ -4,7 +4,8 @@ Siow uses [Semantic Versioning](https://semver.org/): release tags are `vMAJOR.M
 optional prerelease suffix such as `v1.1.0-rc.1`. Stable releases are published as normal GitHub
 Releases; tags with a prerelease suffix are published as prereleases and are not marked Latest.
 
-The GitHub Releases page contains these five downloadable release assets for a version:
+A version's GitHub Release contains five downloadable assets plus `SHA256SUMS.txt` — six files in
+total:
 
 | Asset | Product / platform | Source |
 | --- | --- | --- |

@@ -37,7 +37,7 @@ router ports**.
   request. Outbound access on common HTTPS ports is normally allowed by home routers/firewalls; no
   inbound rule or router port forward is needed for music. `http://` audio/radio URLs are rejected
   unless the owner adds that exact hostname to the Host Dashboard's plain-HTTP music host allowlist,
-  and private/loopback/link-local addresses remain blocked. See [`HOST_GUIDE.md`](HOST_GUIDE.md) §8.
+  and private/loopback/link-local addresses remain blocked. See [`HOST_GUIDE.md`](HOST_GUIDE.md) §10.
 
 ## 1. Windows Firewall on the host computer
 
@@ -105,7 +105,7 @@ Siow for Android never accept plaintext `http://` for a LAN address and have no 
      into *Trusted Root Certification Authorities* for the current user or computer
      (`certmgr.msc`), then restart Siow Client.
    - **Android:** the shipped Siow for Android app trusts only the **system** certificate store
-     (see the [Android Guide](ANDROID_GUIDE.md#certificates-and-lan-servers)). Installing a CA
+     (see the [Android Guide](ANDROID_GUIDE.md#3-certificates-and-lan-servers)). Installing a CA
      through Android's *Install a certificate → CA certificate* user menu is **not** trusted by the
      app, so a private CA must be in the device's system trust store (for example through enterprise
      device management/MDM, a managed device, or an OEM-provided system CA option), or you can build
@@ -460,15 +460,18 @@ Notes:
 
 ## 6. Adaptive transports, failover and Connection Intelligence
 
-Siow now includes a client-side adaptive transport layer on **Windows (Host and
+Siow has a client-side adaptive transport layer on **Windows (Host and
 Client)** and **Android**. It uses the same existing self-hosted endpoint and does
 not add a listening port, DNS record, certificate or cloud dependency. Full
 details are in [`docs/CONNECTION_INTELLIGENCE.md`](CONNECTION_INTELLIGENCE.md);
 the summary is:
 
 - Services and fallback order:
-  - `messaging` / `presence`: **WSS → HTTPS** (HTTPS is used for the message
-    endpoints when WSS is unavailable/degraded and for reachability probes).
+  - `messaging`: **WSS → HTTPS** (HTTPS is used for the message endpoints when
+    WSS is unavailable/degraded).
+  - `presence`: **WSS only** — presence updates arrive over the WebSocket; HTTPS
+    is tracked separately for reachability/reconnect probing and does not deliver
+    presence.
   - `files`: **HTTPS** only.
   - `voice` / `screen`: **WebRTC P2P UDP → WebRTC P2P TCP → TURN UDP → TURN TCP**.
     Direct P2P is always tried first; TURN is only eligible when a `turn:`/`turns:`

@@ -45,6 +45,7 @@ If you need to demonstrate a TLS or credential issue, generate fresh test materi
 
 ## Release integrity
 
-Release checksums are published as `SHA256SUMS.txt` alongside the release assets, with artifact
-metadata and verification details in `manifest.json` and `release-notes.md`. Signing keys and
-passwords are never stored in the repository.
+Release checksums are published as `SHA256SUMS.txt` alongside the five release assets. Releases
+prepared manually may also include `manifest.json` and `release-notes.md` with artifact metadata
+and verification details; the automated release workflow publishes the assets and checksums only.
+Signing keys and passwords are never stored in the repository.
