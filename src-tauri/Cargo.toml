@@ -4,6 +4,10 @@ version = "1.0.0"
 description = "Siow - self-hosted private chat, voice, and screen sharing for small groups"
 authors = ["Siow"]
 license = "AGPL-3.0-only"
+repository = "https://github.com/mjamilgh/Siow-Selfhosted"
+homepage = "https://github.com/mjamilgh/Siow-Selfhosted#readme"
+readme = "../README.md"
+publish = false
 edition = "2021"
 rust-version = "1.77"
 
