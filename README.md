@@ -20,6 +20,8 @@ no cloud account, no paid service, and no developer-operated server.
 [Android guide](docs/ANDROID_GUIDE.md) ·
 [Network guide](docs/NETWORK_GUIDE.md)
 
+🌐 **English** · [فارسی](README.fa.md)
+
 <img src="docs/assets/siow-client-welcome.png" alt="Siow Client welcome screen" width="860">
 
 <sub>Siow Client on Windows — sign in to your group's server, or register with an invitation code from the host. Interface in Persian (RTL) by default, switchable to English at any time.</sub>
