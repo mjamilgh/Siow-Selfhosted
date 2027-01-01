@@ -38,7 +38,7 @@ computer you control, not on someone else's cloud.
 - 🔑 **Invite-only by design.** Nobody can join unless the host creates a single-use invitation
   code for them. There is no public sign-up and no hidden default server.
 - 💬 **Everything a small group needs.** Text chat, voice channels, screen sharing, file sharing,
-  friends and direct messages — in one lightweight app.
+  friends and direct messages — in one app.
 - 🌍 **Persian first, English included.** The interface ships in Persian (RTL) by default and can
   be switched to English on every client.
 
@@ -66,7 +66,8 @@ flowchart LR
 2. **Friends** install Siow Client (Windows) or Siow for Android, enter the server's HTTPS
    address, and register with their invitation code.
 3. **That's it.** Messages, files, and accounts live on the host's machine. Voice and screen
-   sharing travel peer-to-peer between participants.
+   sharing travel peer-to-peer between participants — the optional music bot is the exception: it
+   joins the call from the host machine, like another participant sitting there.
 
 ## Features
 
@@ -112,7 +113,10 @@ macOS, Linux desktop, and iOS clients are not part of this release.
 
 ## Quick start
 
-### 🏠 Host your own server (about 5 minutes)
+### 🏠 Host your own server
+
+The setup itself is short. The part that takes planning is the TLS certificate (see the note
+below), so have that ready first if friends will connect over the network.
 
 1. Install **Siow Host** — it installs per user, no administrator rights needed.
 2. Open it and choose **Host a server → Set up my server**. Pick a server name, create your owner
@@ -135,8 +139,10 @@ Full walkthrough: **[Install Guide](docs/INSTALL_GUIDE.md)** · **[Host Guide](d
 2. Enter the HTTPS address your host gave you and press **Check server**.
 3. Sign in, or choose **Register with invite** and enter your invitation code.
 
-Later launches reconnect to your saved server automatically. There is no hidden default server —
-the app only ever connects to the address you entered.
+Later launches reconnect to your saved server automatically. There is no hidden default server:
+for chat, files, and sign-in the app connects to the server address you entered. A few optional
+features can contact third-party services — they are listed under
+[Privacy & security](#privacy--security-honestly) below.
 
 Full walkthrough: **[Client Guide](docs/CLIENT_GUIDE.md)** · **[Android Guide](docs/ANDROID_GUIDE.md)**
 
@@ -145,8 +151,8 @@ Full walkthrough: **[Client Guide](docs/CLIENT_GUIDE.md)** · **[Android Guide](
 Siow is designed so that your group's data stays with your group — and it is equally important to
 be clear about what that means:
 
-- ✅ **No cloud account, no tracking service, no developer server.** A Host never connects to a
-  server operated by the developer, and public Client/Android builds contain no baked-in endpoint.
+- ✅ **No cloud account and no developer server.** A Host never connects to a server operated by
+  the developer, and public Client/Android builds contain no baked-in endpoint.
 - ✅ **Encrypted in transit.** Chat, files, and signaling travel over HTTPS/WSS; voice and screen
   media use DTLS-SRTP peer-to-peer encryption.
 - ⚠️ **Not end-to-end encrypted.** Because the server stores messages and files, the person
@@ -154,6 +160,17 @@ be clear about what that means:
   protect your machine, use a strong owner password, and keep offline backups.
 - ✅ **No hidden defaults.** Fresh installs have no preconfigured account, database, certificate,
   or key. You create everything yourself.
+- ℹ️ **Optional third-party services.** Basic chat needs none of these, but you should know they
+  exist:
+  - **Voice NAT traversal:** by default, clients use Google's public STUN servers
+    (`stun.l.google.com`, `stun1.l.google.com`) to find a direct peer-to-peer path, which reveals
+    your IP address to Google. You can change or clear the STUN servers in the voice settings.
+  - **Online GIFs:** only if the host configures a Giphy or Tenor API key. Searches go through
+    your server, preview images load from the provider in the client, and a GIF you send is
+    downloaded by the server and stored like any other attachment.
+  - **Music bot catalog:** only when someone uses the bot. The host computer queries Internet
+    Archive, Wikimedia Commons, and Radio Browser for discovery (Jamendo too, if the host
+    configured a client ID), and fetches the audio or radio streams people play.
 
 See **[Security and Backup](docs/SECURITY_BACKUP.md)** for the full model, and
 **[SECURITY.md](SECURITY.md)** for reporting vulnerabilities (please don't open a public issue
@@ -173,6 +190,14 @@ with exploit details or personal data).
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Common problems and fixes |
 | [Releasing Guide](docs/RELEASING.md) | How releases are built, signed, and verified |
 
+Feature and developer notes: [Custom Emojis](docs/CUSTOM_EMOJIS.md) ·
+[GIF Messaging](docs/GIF_MESSAGING.md) ·
+[Mentions & Typing](docs/MENTIONS_AND_TYPING.md) ·
+[Sound Notifications](docs/SOUND_NOTIFICATIONS.md) ·
+[Voice Activity & Presence](docs/VOICE_ACTIVITY.md) ·
+[Release Requirements](docs/RELEASE_REQUIREMENTS.md).
+The full index, grouped by audience, is in [docs/README.md](docs/README.md).
+
 ## FAQ
 
 <details>
@@ -181,8 +206,11 @@ with exploit details or personal data).
 No paid service is required. For access over the internet you need a reachable address — a domain
 name or stable public IP pointing at your connection, a valid certificate for that name, and port
 forwarding (or a reverse proxy you operate). On a LAN, a certificate for the LAN hostname or IP
-works, as long as every client device trusts its CA. See the
-[Network Guide](docs/NETWORK_GUIDE.md).
+works if every client trusts its CA — note that the Android app trusts only the Android *system*
+trust store, so a private CA installed by the user does not work there; use a publicly trusted
+certificate for a hostname that resolves to the LAN address, or an overlay network that issues
+one. See the [Network Guide](docs/NETWORK_GUIDE.md) and the
+[Android Guide](docs/ANDROID_GUIDE.md#3-certificates-and-lan-servers).
 
 </details>
 
@@ -283,13 +311,7 @@ a saved server choice.
 ```powershell
 npm run typecheck
 
-node e2e/ati.unit.mjs
-node e2e/connection-intel.unit.mjs
-node e2e/download.unit.mjs
-node e2e/ping.unit.mjs
-node e2e/quality.unit.mjs
-node e2e/security.unit.mjs
-node e2e/social.unit.mjs
+npm run test:unit
 
 npm run build:client
 node e2e/client.e2e.mjs
