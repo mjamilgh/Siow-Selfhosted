@@ -234,8 +234,10 @@ moderation audit log (`emoji.create`, `emoji.update`, `emoji.delete`).
   shortcode are left exactly as typed.
 - Existing Unicode reactions and their unique constraint are unchanged; custom
   reactions live in the same table using `ce:<id>` strings.
-- There is no backup/export subsystem in Siow at present. Any future backup must
-  include the SQLite database (`custom_emojis` is inside it) and `files_dir`.
+- There is no built-in export for custom emojis. They are covered by the normal
+  manual backup: with the server stopped, copy the whole Host data folder — the
+  SQLite database (`custom_emojis` is inside it) and the uploaded files folder
+  together, so the rows and the image files stay consistent.
 
 ## 9. Security restrictions
 
