@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Siow Client",
+  "identifier": "com.siow.client",
+  "build": {
+    "beforeBuildCommand": "npm run build:client",
+    "features": []
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Siow Client",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 980,
+        "minHeight": 640,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false,
+        "theme": "Dark",
+        "dragDropEnabled": false
+      }
+    ]
+  },
+  "bundle": {
+    "shortDescription": "Connect to a private Siow server for chat, voice and screen sharing",
+    "longDescription": "Siow Client connects to an existing Siow server using the server address and an invitation code. Chat, voice calls, screen sharing and file sharing are all included. Hosting and server administration are not part of Siow Client.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "compression": "lzma",
+        "startMenuFolder": "Siow Client"
+      }
+    }
+  }
+}

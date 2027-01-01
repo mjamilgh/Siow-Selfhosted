@@ -1,0 +1,40 @@
+{
+  "name": "siow",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Self-hosted private chat, voice, and screen sharing for small groups",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:client": "tsc -b && vite build --mode client",
+    "build:server": "tauri build --config src-tauri/tauri.server.conf.json",
+    "build:installer:client": "tauri build --config src-tauri/tauri.client.conf.json",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "test:server": "cargo test --manifest-path src-tauri/Cargo.toml --features host-edition --test server_integration",
+    "typecheck": "tsc -b --noEmit",
+    "build:installer:host": "tauri build --config src-tauri/tauri.server.conf.json"
+  },
+  "dependencies": {
+    "@fontsource-variable/vazirmatn": "^5.2.5",
+    "@tauri-apps/api": "^2.9.0",
+    "@tauri-apps/plugin-dialog": "^2.4.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright-core": "^1.66.1",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.5"
+  }
+}

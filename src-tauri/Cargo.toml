@@ -1,0 +1,158 @@
+[package]
+name = "siow"
+version = "1.0.0"
+description = "Siow - self-hosted private chat, voice, and screen sharing for small groups"
+authors = ["Siow"]
+license = "AGPL-3.0-only"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "siow_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "siow"
+path = "src/main.rs"
+
+[[bin]]
+name = "siow-server"
+path = "src/bin/siow-server.rs"
+required-features = ["host-edition"]
+
+# Test/fixture tooling only (used by e2e/music.e2e.mjs). Never bundled into the
+# desktop app, siow-server binary or installers.
+[[example]]
+name = "music_test_server"
+required-features = ["host-edition"]
+
+[[example]]
+name = "gen_music_fixtures"
+required-features = ["host-edition"]
+
+# Test/fixture tooling only (used by e2e/emoji_gif.e2e.mjs). Never bundled.
+[[example]]
+name = "emoji_gif_test_server"
+required-features = ["host-edition"]
+
+[[example]]
+name = "gen_music_command_fixtures"
+required-features = ["host-edition"]
+
+[features]
+default = []
+# Siow Host (host + client). Enables the embedded server, the headless
+# `siow-server` binary and the host/admin Tauri commands.
+# Siow Client is built without this feature: none of the server code,
+# dependencies or host commands are compiled into the client binary.
+host-edition = [
+  "dep:axum",
+  "dep:axum-server",
+  "dep:tower",
+  "dep:tower-http",
+  "dep:rusqlite",
+  "dep:argon2",
+  "dep:rand",
+  "dep:uuid",
+  "dep:sha2",
+  "dep:hex",
+  "dep:chrono",
+  "dep:futures-util",
+  "dep:mime_guess",
+  "dep:percent-encoding",
+  "dep:if-addrs",
+  "dep:tokio",
+  "dep:tokio-util",
+  "dep:tracing",
+  "dep:tracing-subscriber",
+  "dep:thiserror",
+  "dep:serde_urlencoded",
+  "dep:http",
+  "dep:rustls",
+  "dep:rustls-pemfile",
+  "dep:rustls-native-certs",
+  "dep:x509-parser",
+  "dep:webview2-com",
+  "dep:windows-core",
+  "dep:reqwest",
+  "dep:url",
+  "dep:webrtc",
+  "dep:opus-rs",
+  "dep:symphonia",
+  "dep:ogg",
+  "dep:bytes",
+  "image",
+]
+image = ["dep:image"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal", "io-util"], optional = true }
+tokio-util = { version = "0.7", features = ["io"], optional = true }
+axum = { version = "0.8", features = ["ws", "multipart", "macros"], optional = true }
+axum-server = { version = "0.7", features = ["tls-rustls-no-provider"], optional = true }
+tower = { version = "0.5", optional = true }
+tower-http = { version = "0.6", features = ["cors"], optional = true }
+rusqlite = { version = "0.37", features = ["bundled"], optional = true }
+argon2 = { version = "0.5", optional = true }
+rand = { version = "0.8", optional = true }
+uuid = { version = "1", features = ["v4"], optional = true }
+sha2 = { version = "0.10", optional = true }
+hex = { version = "0.4", optional = true }
+chrono = { version = "0.4", features = ["serde"], optional = true }
+futures-util = { version = "0.3", optional = true }
+mime_guess = { version = "2", optional = true }
+percent-encoding = { version = "2", optional = true }
+if-addrs = { version = "0.13", optional = true }
+tracing = { version = "0.1", optional = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
+thiserror = { version = "2", optional = true }
+serde_urlencoded = { version = "0.7", optional = true }
+http = { version = "1", optional = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging", "tls12"], optional = true }
+rustls-pemfile = { version = "2", optional = true }
+rustls-native-certs = { version = "0.8", optional = true }
+x509-parser = { version = "0.18", optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["stream", "rustls-tls"], optional = true }
+url = { version = "2", optional = true }
+webrtc = { version = "0.17.4", optional = true }
+opus-rs = { version = "0.1.42", optional = true }
+symphonia = { version = "0.6.1", default-features = false, features = ["mp3", "aac", "vorbis", "flac", "wav", "ogg", "pcm", "isomp4", "id3v2", "id3v1"], optional = true }
+ogg = { version = "0.9.2", optional = true }
+bytes = { version = "1", optional = true }
+image = { version = "0.25.5", default-features = false, features = ["png", "jpeg", "webp"], optional = true }
+
+# Host Edition only: pin the Host app's own WebView2 to the exact certificate
+# served by its embedded server on https://127.0.0.1, so the host can keep
+# using the local client while remote clients validate the public certificate
+# against the OS trust store. These crates are already in the tree via Tauri/Wry.
+[target.'cfg(windows)'.dependencies]
+webview2-com = { version = "0.39", optional = true }
+windows-core = { version = "0.62", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "multipart", "stream"] }
+tokio-tungstenite = "0.26"
+tokio = { version = "1", features = ["full"] }
+rcgen = "0.14"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "logging", "tls12"] }
+rustls-pemfile = "2"
+time = "0.3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

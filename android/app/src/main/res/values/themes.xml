@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Siow" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/siow_bg</item>
+        <item name="android:colorBackground">@color/siow_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <color name="siow_bg">#090B0F</color>
+    <color name="siow_accent">#F0B45A</color>
+</resources>

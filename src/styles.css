@@ -1,0 +1,17 @@
+/* ==========================================================================
+   Siow — Discord Desktop–inspired design system
+   Entry stylesheet: imports the shared design system modules.
+   ========================================================================== */
+
+@import "./styles/base.css";
+@import "./styles/shell.css";
+@import "./styles/chat.css";
+@import "./styles/voice.css";
+@import "./styles/modals.css";
+@import "./styles/features.css";
+@import "./styles/profile.css";
+@import "./styles/intel.css";
+@import "./styles/social.css";
+@import "./styles/auth.css";
+@import "./styles/responsive.css";
+@import "./styles/motion.css";

@@ -1,0 +1,854 @@
+/* ==========================================================================
+   Motion system: level overrides, reusable keyframes and microinteractions.
+   Loaded last so it can tune existing modules without duplicating layout.
+
+   Levels are driven by html[data-motion] (see src/lib/motion.ts):
+     normal   -> default tokens from base.css
+     enhanced -> slightly longer, gently springy, slightly larger travel
+     reduced  -> shorter durations, no travel/scale, loops become static
+     off      -> non-essential transitions/animations are effectively instant;
+                 functional spinners and focus/validation feedback stay usable
+   ========================================================================== */
+
+/* ------------------------------------------------------- level tokens */
+
+html[data-motion="enhanced"] {
+  --motion-duration-instant: 90ms;
+  --motion-duration-fast: 140ms;
+  --motion-duration-normal: 220ms;
+  --motion-duration-deliberate: 340ms;
+  --motion-duration-exit: 170ms;
+  --motion-duration-reveal: 320ms;
+  --motion-ease-hover: cubic-bezier(0.25, 0.8, 0.3, 1);
+  --motion-ease-interactive: cubic-bezier(0.25, 0.8, 0.3, 1);
+  --motion-ease-spring: cubic-bezier(0.34, 1.12, 0.64, 1);
+  --motion-enter-offset: 12px;
+  --motion-enter-offset-sm: 6px;
+  --motion-enter-scale: 0.975;
+  --motion-pop-scale: 0.955;
+  --motion-hover-lift: -2px;
+  --motion-press-scale: 0.955;
+  --motion-icon-press-scale: 0.86;
+  --motion-msg-enter-offset: 10px;
+  --motion-msg-enter-duration: var(--motion-duration-normal);
+  --motion-stagger-step: 28px;
+  --motion-reaction-pop: 0.76;
+}
+
+html[data-motion="reduced"] {
+  --motion-duration-instant: 50ms;
+  --motion-duration-fast: 60ms;
+  --motion-duration-normal: 90ms;
+  --motion-duration-deliberate: 110ms;
+  --motion-duration-exit: 80ms;
+  --motion-duration-reveal: 90ms;
+  --motion-enter-offset: 0px;
+  --motion-enter-offset-sm: 0px;
+  --motion-enter-scale: 1;
+  --motion-pop-scale: 1;
+  --motion-hover-lift: 0px;
+  --motion-press-scale: 1;
+  --motion-icon-press-scale: 1;
+  --motion-msg-enter-offset: 0px;
+  --motion-msg-enter-duration: 90ms;
+  --motion-stagger-step: 0ms;
+  --motion-slide-x: 0px;
+  --motion-toast-exit-x: 0px;
+  --motion-reaction-pop: 1;
+}
+
+html[data-motion="off"] {
+  --motion-duration-instant: 1ms;
+  --motion-duration-fast: 1ms;
+  --motion-duration-normal: 1ms;
+  --motion-duration-deliberate: 1ms;
+  --motion-duration-exit: 1ms;
+  --motion-duration-reveal: 1ms;
+  --motion-enter-offset: 0px;
+  --motion-enter-offset-sm: 0px;
+  --motion-enter-scale: 1;
+  --motion-pop-scale: 1;
+  --motion-hover-lift: 0px;
+  --motion-press-scale: 1;
+  --motion-icon-press-scale: 1;
+  --motion-msg-enter-offset: 0px;
+  --motion-msg-enter-duration: 1ms;
+  --motion-stagger-step: 0ms;
+  --motion-slide-x: 0px;
+  --motion-toast-exit-x: 0px;
+  --motion-reaction-pop: 1;
+}
+
+/* User-level "off" collapses every non-essential transition/animation.
+   Functional loading spinners are re-enabled right after so real loading
+   feedback stays visible. Focus rings, colors and layout remain intact. */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  transition-duration: 1ms !important;
+  transition-delay: 0ms !important;
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-motion="off"] .spin,
+html[data-motion="off"] .spinner-sm {
+  animation-duration: var(--motion-duration-spin) !important;
+  animation-iteration-count: infinite !important;
+}
+
+html[data-motion="off"] .spinner-sm {
+  animation-duration: var(--motion-duration-spin-fast) !important;
+}
+
+/* Reduced level: loops that draw attention or move are replaced by a static
+   state; feedback that matters (color, ring, text) is retained. */
+html[data-motion="reduced"] .conn-pill-connecting .conn-pill-dot,
+html[data-motion="reduced"] .conn-pill-reconnecting .conn-pill-dot,
+html[data-motion="reduced"] .voice-panel-signal,
+html[data-motion="reduced"] .avatar-speaking-ring,
+html[data-motion="reduced"] .voice-chip.music.is-playing svg,
+html[data-motion="reduced"] .skeleton-row,
+html[data-motion="reduced"] .msg-highlight,
+html[data-motion="reduced"] .segmented-btn.active,
+html[data-motion="off"] .conn-pill-connecting .conn-pill-dot,
+html[data-motion="off"] .conn-pill-reconnecting .conn-pill-dot,
+html[data-motion="off"] .voice-panel-signal,
+html[data-motion="off"] .avatar-speaking-ring,
+html[data-motion="off"] .voice-chip.music.is-playing svg,
+html[data-motion="off"] .skeleton-row,
+html[data-motion="off"] .msg-highlight,
+html[data-motion="off"] .segmented-btn.active {
+  animation: none !important;
+}
+
+/* OS reduced motion (responsive.css) collapses every animation duration; keep
+   functional loading spinners turning because they are real loading feedback. */
+@media (prefers-reduced-motion: reduce) {
+  html .spin {
+    animation-duration: var(--motion-duration-spin) !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  html .spinner-sm {
+    animation-duration: var(--motion-duration-spin-fast) !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+html[data-motion="reduced"] .emoji-pick:hover,
+html[data-motion="reduced"] .gif-tile:hover img,
+html[data-motion="reduced"] .emoji-cell:active,
+html[data-motion="reduced"] .accent-swatch:hover:not(:disabled),
+html[data-motion="off"] .emoji-pick:hover,
+html[data-motion="off"] .gif-tile:hover img,
+html[data-motion="off"] .emoji-cell:active,
+html[data-motion="off"] .accent-swatch:hover:not(:disabled) {
+  transform: none;
+}
+
+/* -------------------------------------------------- reusable keyframes */
+
+@keyframes motionFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes motionEnterUp {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-enter-offset));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes motionPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-enter-offset-sm)) scale(var(--motion-pop-scale));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes motionBannerIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-enter-offset-sm) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes motionTileIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-enter-offset-sm)) scale(var(--motion-enter-scale));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes motionMsgNew {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-msg-enter-offset));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes motionFieldError {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-enter-offset-sm) * -0.5));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes motionCounterPop {
+  from {
+    opacity: 0.4;
+    transform: scale(var(--motion-pop-scale));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes motionReactionMine {
+  from {
+    transform: scale(var(--motion-reaction-pop));
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes skeletonShimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Reusable entrance utilities for any component that wants the standard
+   enter pattern without defining new keyframes. `backwards` keeps the natural
+   resting state (no lingering transform/stacking context after it ends). */
+.motion-enter-up {
+  animation: motionEnterUp var(--motion-duration-normal) var(--motion-ease-enter) backwards;
+}
+
+.motion-pop-in {
+  animation: motionPopIn var(--motion-duration-fast) var(--motion-ease-enter) backwards;
+}
+
+.motion-fade-in {
+  animation: motionFadeIn var(--motion-duration-fast) var(--motion-ease-standard) backwards;
+}
+
+/* Empty states fade in only when the real empty state mounts (e.g. after a
+   channel's history loads and turns out to be empty, or search returns none). */
+.chat-empty,
+.voice-empty,
+.side-panel-empty,
+.members-empty,
+.admin-empty,
+.emoji-empty {
+  animation: motionFadeIn var(--motion-duration-normal) var(--motion-ease-standard) backwards;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.btn {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    color var(--motion-duration-fast) var(--motion-ease-interactive),
+    opacity var(--motion-duration-fast) var(--motion-ease-interactive),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-interactive),
+    transform var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(var(--motion-hover-lift));
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(var(--motion-press-scale));
+  transition-duration: var(--motion-duration-instant);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-danger:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26);
+}
+
+.icon-btn {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    color var(--motion-duration-fast) var(--motion-ease-interactive),
+    opacity var(--motion-duration-fast) var(--motion-ease-interactive),
+    transform var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.icon-btn:active:not(:disabled) {
+  transform: scale(var(--motion-icon-press-scale));
+  transition-duration: var(--motion-duration-instant);
+}
+
+.rail-btn {
+  transition: border-radius var(--motion-duration-fast) var(--motion-ease-enter),
+    background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    color var(--motion-duration-fast) var(--motion-ease-interactive),
+    transform var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.rail-btn:active {
+  transform: scale(var(--motion-press-scale));
+}
+
+html[data-motion="reduced"] .rail-pill,
+html[data-motion="off"] .rail-pill {
+  transform: translateY(-50%) scaleY(1);
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-enter);
+}
+
+/* ------------------------------------------------- toggles & selections */
+
+.check {
+  transition: color var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.check:hover {
+  color: var(--text);
+}
+
+.check input[type="checkbox"],
+.check input[type="radio"] {
+  transition: transform var(--motion-duration-fast) var(--motion-ease-spring),
+    opacity var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.check input[type="checkbox"]:active:not(:disabled),
+.check input[type="radio"]:active:not(:disabled) {
+  transform: scale(var(--motion-icon-press-scale));
+}
+
+.check input:disabled {
+  opacity: 0.5;
+}
+
+.profile-toggle {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    border-color var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.profile-toggle:hover {
+  background: rgba(0, 0, 0, 0.24);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.lang-card {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    border-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    color var(--motion-duration-fast) var(--motion-ease-interactive),
+    transform var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.lang-card:hover:not(:disabled) {
+  transform: translateY(var(--motion-hover-lift));
+}
+
+.lang-card:active:not(:disabled) {
+  transform: scale(var(--motion-press-scale));
+}
+
+.presence-option,
+.badge-icon-option {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    border-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    color var(--motion-duration-fast) var(--motion-ease-interactive),
+    transform var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.presence-option:hover:not(:disabled),
+.badge-icon-option:hover:not(:disabled) {
+  transform: translateY(var(--motion-hover-lift));
+}
+
+.presence-option:active:not(:disabled),
+.badge-icon-option:active:not(:disabled) {
+  transform: scale(var(--motion-press-scale));
+}
+
+/* ---------------------------------------------------- inputs & validation */
+
+.input,
+.textarea,
+select.input {
+  transition: border-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.input:focus,
+.textarea:focus,
+select.input:focus {
+  box-shadow: 0 0 0 2px rgba(56, 217, 199, 0.24);
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+select[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+input[aria-invalid="true"]:focus,
+textarea[aria-invalid="true"]:focus,
+select[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 2px rgba(255, 107, 112, 0.24);
+}
+
+.form-error,
+.field-error {
+  animation: motionFieldError var(--motion-duration-normal) var(--motion-ease-enter) backwards;
+}
+
+.sound-volume-row input[type="range"],
+input[type="range"] {
+  accent-color: var(--accent);
+  transition: filter var(--motion-duration-fast) var(--motion-ease-interactive),
+    opacity var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+input[type="range"]:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+input[type="range"]:active:not(:disabled) {
+  filter: brightness(1.22);
+}
+
+/* ------------------------------------------ popovers, menus & tooltips */
+
+.quality-pop,
+.mention-menu,
+.reaction-users-pop,
+.emoji-picker,
+.emoji-center-pop,
+.search-filters,
+.signout-pop {
+  animation: motionPopIn var(--motion-duration-fast) var(--motion-ease-enter) backwards;
+}
+
+.quality-chevron {
+  transition: transform var(--motion-duration-fast) var(--motion-ease-enter);
+}
+
+/* --------------------------------------------------- tabs & segmented UI */
+
+.settings-tabs .tab {
+  position: relative;
+}
+
+.settings-tabs .tab::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transform: translateY(-50%) scaleY(0);
+  transition: transform var(--motion-duration-fast) var(--motion-ease-enter),
+    opacity var(--motion-duration-fast) var(--motion-ease-enter);
+  pointer-events: none;
+}
+
+.settings-tabs .tab.active {
+  position: relative;
+}
+
+.settings-tabs .tab.active::before {
+  transform: translateY(-50%) scaleY(1);
+  opacity: 1;
+}
+
+/* --------------------------------------------- sidebar & navigation rows */
+
+.channel {
+  transition: background-color var(--motion-duration-instant) var(--motion-ease-interactive),
+    color var(--motion-duration-instant) var(--motion-ease-interactive);
+}
+
+.channel::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: #fff;
+  opacity: 0;
+  transform: translateY(-50%) scaleY(0);
+  transition: transform var(--motion-duration-fast) var(--motion-ease-enter),
+    opacity var(--motion-duration-fast) var(--motion-ease-enter);
+  pointer-events: none;
+}
+
+.channel.active::before {
+  transform: translateY(-50%) scaleY(1);
+  opacity: 1;
+}
+
+/* Reduced / off keep the active markers visible but replace the grow-in with
+   a pure opacity fade so no movement is required. */
+html[data-motion="reduced"] .channel::before,
+html[data-motion="reduced"] .settings-tabs .tab::before,
+html[data-motion="off"] .channel::before,
+html[data-motion="off"] .settings-tabs .tab::before {
+  transform: translateY(-50%) scaleY(1);
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-enter);
+}
+
+.channel-section-title svg {
+  transition: transform var(--motion-duration-fast) var(--motion-ease-enter);
+}
+
+.sidebar-section-body {
+  animation: motionEnterUp var(--motion-duration-fast) var(--motion-ease-enter) backwards;
+}
+
+.unread-badge,
+.rail-badge,
+.mention-badge,
+.voice-count {
+  animation: motionCounterPop var(--motion-duration-fast) var(--motion-ease-enter) backwards;
+}
+
+/* Expand / reveal patterns used by conditional panels & cards. */
+.badge-members-panel,
+.profile-discard-bar,
+.shortcut-conflicts {
+  animation: motionEnterUp var(--motion-duration-normal) var(--motion-ease-enter) backwards;
+}
+
+/* -------------------------------------------------------------- messaging */
+
+.msg {
+  transition: background-color var(--motion-duration-instant) var(--motion-ease-interactive);
+}
+
+.msg.msg-enter {
+  animation: motionMsgNew var(--motion-msg-enter-duration) var(--motion-ease-enter) backwards;
+}
+
+.msg-actions {
+  transform: translateY(var(--motion-enter-offset-sm));
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-fast) var(--motion-ease-enter);
+}
+
+.msg:hover > .msg-actions,
+.msg:focus-within > .msg-actions {
+  transform: translateY(0);
+}
+
+.emoji-pick {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    transform var(--motion-duration-fast) var(--motion-ease-spring);
+}
+
+.emoji-pick:active {
+  transform: scale(var(--motion-icon-press-scale));
+}
+
+.reaction-chip {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    border-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    color var(--motion-duration-fast) var(--motion-ease-interactive),
+    transform var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.reaction-chip:active:not(:disabled) {
+  transform: scale(var(--motion-icon-press-scale));
+}
+
+.reaction-chip.mine {
+  animation: motionReactionMine var(--motion-duration-normal) var(--motion-ease-spring) backwards;
+}
+
+.msg-reply-preview {
+  transition: color var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.msg-confirm {
+  animation: motionEnterUp var(--motion-duration-normal) var(--motion-ease-enter) backwards;
+}
+
+.composer-banner {
+  animation: motionBannerIn var(--motion-duration-fast) var(--motion-ease-enter) backwards;
+  transition: border-color var(--motion-duration-normal) var(--motion-ease-interactive),
+    background-color var(--motion-duration-normal) var(--motion-ease-interactive);
+}
+
+.composer-banner.command.is-error {
+  background: rgba(255, 107, 112, 0.08);
+}
+
+.new-pill {
+  animation: motionFadeIn var(--motion-duration-fast) var(--motion-ease-standard) backwards;
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    transform var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.drop-overlay {
+  animation: motionFadeIn var(--motion-duration-fast) var(--motion-ease-standard) backwards;
+}
+
+.drop-card {
+  animation: motionPopIn var(--motion-duration-normal) var(--motion-ease-enter) backwards;
+}
+
+/* ------------------------------------------------- voice / screen share */
+
+/* State chips only mount when the real state turns on (muted / deafened /
+   sharing / music status), so their entrance is the state-change feedback. */
+.voice-chip.danger,
+.voice-chip.accent,
+.voice-chip.music {
+  animation: motionPopIn var(--motion-duration-fast) var(--motion-ease-enter) backwards;
+}
+
+.voice-member-tile {
+  transition: border-color var(--motion-duration-normal) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-normal) var(--motion-ease-standard),
+    background-color var(--motion-duration-normal) var(--motion-ease-standard);
+  animation: motionTileIn var(--motion-duration-normal) var(--motion-ease-enter) backwards;
+}
+
+.voice-member-tile.speaking {
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.28), 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.avatar-speaking-ring {
+  /* Pure opacity loop on the compositor; replaced by a static ring in reduced/off. */
+  animation-duration: 1.4s;
+}
+
+.member-row {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    opacity var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.member-row.speaking {
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.voice-panel-member {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.channel-voice-member-name,
+.voice-panel-member-name,
+.peer-state {
+  transition: color var(--motion-duration-normal) var(--motion-ease-interactive);
+}
+
+.voice-action {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    color var(--motion-duration-fast) var(--motion-ease-interactive),
+    transform var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.voice-action:active:not(:disabled) {
+  transform: scale(var(--motion-press-scale));
+}
+
+.voice-big-btn {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    border-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    color var(--motion-duration-fast) var(--motion-ease-interactive),
+    transform var(--motion-duration-fast) var(--motion-ease-interactive);
+}
+
+.voice-big-btn:hover:not(:disabled) {
+  transform: translateY(var(--motion-hover-lift));
+}
+
+.voice-big-btn:active:not(:disabled) {
+  transform: translateY(0) scale(var(--motion-press-scale));
+}
+
+.voice-big-icon {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-interactive),
+    color var(--motion-duration-fast) var(--motion-ease-interactive),
+    transform var(--motion-duration-normal) var(--motion-ease-spring);
+}
+
+.voice-big-btn.danger .voice-big-icon,
+.voice-big-btn.accent .voice-big-icon {
+  transform: scale(1.04);
+}
+
+.voice-chip {
+  transition: background-color var(--motion-duration-normal) var(--motion-ease-interactive),
+    color var(--motion-duration-normal) var(--motion-ease-interactive);
+}
+
+.stream-dock {
+  animation: motionFadeIn var(--motion-duration-normal) var(--motion-ease-standard) backwards;
+}
+
+.stream-banner,
+.stream-notice {
+  animation: motionBannerIn var(--motion-duration-normal) var(--motion-ease-enter) backwards;
+}
+
+/* Music Bot status chip: every cue below is driven by the real playback state
+   reported in `musicState.status` (playing / loading / buffering / error). */
+.voice-chip.music.is-error {
+  animation: motionFieldError var(--motion-duration-normal) var(--motion-ease-enter) backwards;
+}
+
+.voice-chip.music.is-playing svg {
+  animation: musicPlayingPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes musicPlayingPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* -------------------------------------------- connection & notifications */
+
+.conn-pill-dot {
+  transition: background-color var(--motion-duration-normal) var(--motion-ease-interactive),
+    box-shadow var(--motion-duration-normal) var(--motion-ease-interactive);
+}
+
+.conn-banner {
+  animation: motionBannerIn var(--motion-duration-normal) var(--motion-ease-enter) backwards;
+  transition: background-color var(--motion-duration-normal) var(--motion-ease-interactive),
+    color var(--motion-duration-normal) var(--motion-ease-interactive);
+}
+
+/* Loading skeletons are only rendered by real loading states. */
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.skeleton-row {
+  display: block;
+  height: 46px;
+  border-radius: var(--radius);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.09) 37%,
+    rgba(255, 255, 255, 0.04) 63%
+  );
+  background-size: 400% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+html[data-motion="reduced"] .skeleton-row,
+html[data-motion="off"] .skeleton-row {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ------------------------------------------- settings: motion controls */
+
+.motion-settings {
+  gap: 8px;
+}
+
+.motion-intensity-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.motion-intensity-field .field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.motion-intensity-field .segmented-btn {
+  height: 30px;
+}
+
+.motion-effective-hint {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-3);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  transition: background-color var(--motion-duration-normal) var(--motion-ease-interactive),
+    color var(--motion-duration-normal) var(--motion-ease-interactive);
+}
+
+.motion-effective-hint::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green-bright);
+  flex-shrink: 0;
+}
+
+.motion-effective-hint.motion-level-off::before {
+  background: var(--text-faint);
+}
+
+.motion-effective-hint.motion-level-reduced::before {
+  background: var(--warn);
+}
+
+.motion-effective-hint.motion-level-enhanced::before {
+  background: var(--accent-text);
+}

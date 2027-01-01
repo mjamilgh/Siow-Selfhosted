@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Siow</string>
+    <string name="notification_channel_messages">Messages</string>
+    <string name="notification_channel_connection">Connection</string>
+    <string name="notification_channel_voice">Voice</string>
+</resources>

@@ -1,0 +1,707 @@
+/* ==========================================================================
+   Auth screens: welcome, host setup, connect, boot
+   ========================================================================== */
+
+.auth-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  padding: 64px 24px 32px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background:
+    radial-gradient(900px 460px at 50% -160px, rgba(56, 217, 199, 0.2), transparent 70%),
+    radial-gradient(720px 420px at 92% 10%, rgba(139, 124, 246, 0.14), transparent 72%),
+    radial-gradient(760px 420px at 88% 108%, rgba(139, 124, 246, 0.12), transparent 72%),
+    radial-gradient(680px 380px at 8% 100%, rgba(56, 217, 199, 0.09), transparent 72%),
+    var(--rail);
+  color: var(--text-2);
+}
+
+.auth-topbar {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 52px;
+  padding: 0 20px;
+  z-index: 5;
+}
+
+.auth-topbar:has(> :only-child) {
+  justify-content: flex-end;
+}
+
+.auth-topbar .btn-ghost {
+  padding-inline: 8px;
+  color: var(--text-3);
+}
+
+.auth-topbar .btn-ghost:hover {
+  color: var(--text);
+}
+
+.auth-topbar .lang-toggle {
+  background: rgba(12, 17, 27, 0.85);
+}
+
+/* ------------------------------------------------------------------ welcome */
+
+.welcome-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 820px;
+  margin: auto 0;
+}
+
+.welcome-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.welcome-head .logo-mark {
+  border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(56, 217, 199, 0.32);
+}
+
+.welcome-title {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.welcome-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  align-items: start;
+}
+
+.welcome-cards.single {
+  grid-template-columns: minmax(0, 400px);
+  justify-content: center;
+}
+
+.mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(360px 160px at 100% 0%, rgba(56, 217, 199, 0.07), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.028), transparent 160px),
+    var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 44px rgba(2, 6, 14, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.mode-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mode-card-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.mode-card-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  flex-shrink: 0;
+}
+
+.mode-card-icon.host {
+  background: var(--accent-soft);
+  border: 1px solid rgba(56, 217, 199, 0.2);
+  color: var(--accent-text);
+}
+
+.mode-card-icon.client {
+  background: var(--green-soft);
+  border: 1px solid rgba(52, 211, 153, 0.2);
+  color: var(--green-bright);
+}
+
+.mode-card > .btn {
+  margin-top: 2px;
+}
+
+.mode-card .notice {
+  margin: 0;
+}
+
+.mode-card-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.mode-card-foot > svg {
+  margin-top: 1px;
+  flex-shrink: 0;
+  color: var(--text-faint);
+}
+
+/* host continuation block inside the host mode-card */
+
+.host-continue {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.host-continue-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.host-continue-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.host-continue-meta {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.inline-signin {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inline-signin .field {
+  gap: 5px;
+}
+
+.inline-signin .input {
+  height: 36px;
+}
+
+.inline-signin .input-with-btn > .icon-btn {
+  height: 36px;
+  background: var(--input);
+  color: var(--text-muted);
+}
+
+.inline-signin .field-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.saved-client-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+.saved-client-meta > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saved-client-meta > svg {
+  flex-shrink: 0;
+}
+
+.auth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+/* -------------------------------------------------------- setup & connect */
+
+.setup-inner,
+.connect-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  margin: auto 0;
+}
+
+.setup-inner {
+  max-width: 720px;
+}
+
+.connect-inner {
+  max-width: 620px;
+}
+
+.setup-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.setup-head .logo-mark {
+  border-radius: 12px;
+}
+
+.setup-head h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.setup-form .section-title svg {
+  color: var(--text-muted);
+}
+
+.setup-form .check {
+  font-size: 13px;
+}
+
+.setup-form .form-actions {
+  padding-top: 4px;
+}
+
+.setup-form .form-error {
+  align-items: flex-start;
+}
+
+.setup-form .form-error > svg {
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.connect-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.connect-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.connect-address-card,
+.connect-auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  box-shadow: 0 18px 44px rgba(2, 6, 14, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.connect-auth-card {
+  padding: 6px 16px 16px;
+}
+
+.connect-auth-card .tabs {
+  margin: 0 -16px 2px;
+}
+
+.test-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.test-result > svg {
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.test-result > div {
+  min-width: 0;
+}
+
+.test-ok {
+  background: var(--green-soft);
+  border-color: rgba(52, 211, 153, 0.28);
+  color: #a7f3c4;
+}
+
+.test-ok > svg {
+  color: var(--green-bright);
+}
+
+.test-warn {
+  background: var(--warn-soft);
+  border-color: rgba(242, 169, 59, 0.26);
+  color: #f6c978;
+}
+
+.test-warn > svg {
+  color: var(--warn);
+}
+
+.test-error {
+  background: var(--danger-soft);
+  border-color: rgba(255, 107, 112, 0.28);
+  color: #ffb4b6;
+}
+
+.test-error > svg {
+  color: var(--danger-text);
+}
+
+.test-sub,
+.muted-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.muted-line {
+  margin-top: 0;
+  padding: 0 2px;
+}
+
+.muted-line > svg {
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------- tabs (auth) */
+
+.connect-auth-card .tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.connect-auth-card .tabs .tab {
+  position: relative;
+  width: auto;
+  flex: 1;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 10px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.connect-auth-card .tabs .tab:hover {
+  background: transparent;
+  color: var(--text-2);
+}
+
+.connect-auth-card .tabs .tab.active {
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.connect-auth-card .tabs .tab.active::after {
+  content: "";
+  position: absolute;
+  inset-inline: 12px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+/* ------------------------------------------------------- client edition auth */
+
+.client-auth-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 420px;
+  margin: auto 0;
+}
+
+.client-auth-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.client-auth-head .logo-mark {
+  border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(56, 217, 199, 0.32);
+}
+
+.client-auth-sub {
+  margin: 0;
+  max-width: 360px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.client-conn-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 22px;
+  text-align: center;
+}
+
+.client-conn-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.client-conn-icon.is-error {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+.client-conn-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.client-conn-text {
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.client-conn-card .btn {
+  margin-top: 4px;
+}
+
+.client-conn-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.client-server-address {
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.client-onboarding-card {
+  padding: 16px;
+  box-shadow: 0 18px 44px rgba(2, 6, 14, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.client-server-hint {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.client-endpoint-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+}
+
+.client-endpoint-row .client-server-address {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-2);
+}
+
+.client-endpoint-row .btn {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.client-server-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  align-self: center;
+  max-width: 100%;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-2);
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.client-server-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green-bright);
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.15);
+  flex-shrink: 0;
+}
+
+.client-server-chip > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.client-server-count {
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* ------------------------------------------------------------------- boot */
+
+.boot-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--rail);
+  color: var(--text-muted);
+}
+
+.boot-screen .logo-mark {
+  border-radius: 18px;
+}
+
+.boot-text {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.boot-error-bar {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  background: rgba(229, 72, 77, 0.14);
+  border-bottom: 1px solid rgba(255, 107, 112, 0.24);
+  color: var(--danger-text-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.boot-error-bar > svg {
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------- responsive */
+
+@media (max-width: 680px) {
+  .welcome-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .welcome-inner {
+    margin: 12px 0;
+  }
+
+  .auth-screen {
+    padding: 58px 14px 20px;
+  }
+
+  .form-grid.two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .setup-form,
+  .connect-address-card {
+    padding: 16px;
+  }
+}

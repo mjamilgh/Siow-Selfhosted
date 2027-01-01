@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Siow Host",
+  "identifier": "com.siow.host",
+  "build": {
+    "beforeBuildCommand": "npm run build",
+    "features": [
+      "host-edition"
+    ]
+  },
+  "bundle": {
+    "shortDescription": "Host your own private chat, voice and screen-sharing server",
+    "longDescription": "Siow Host is a self-hosted chat, voice and screen-sharing server for small private groups. Install it on your own Windows computer, create your own admin account and database, configure your own domain and HTTPS certificates, and invite friends. The Host app also includes the full client experience. No cloud account, managed hosting or paid service is required.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "compression": "lzma",
+        "startMenuFolder": "Siow Host"
+      }
+    }
+  }
+}
