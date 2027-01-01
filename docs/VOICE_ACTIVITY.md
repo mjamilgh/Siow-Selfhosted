@@ -1,14 +1,11 @@
 # Voice Activity, Presence & Notices
 
-Last updated: 2026-12-22
-
-This document covers the voice presence refinements added by the Social
-Experience & Presence work: viewer-scoped `voice.activity` events, localized
-activity notices, optional local sounds, and the speaking/muted/sharing/
-reconnecting indicators shown in the voice room and panels. The existing voice
-transport (`voice.join` / `voice.leave` / `voice.state` / `voice.share` /
-`voice.signal`), single-active-room rule, Music Bot, and `voice.room` snapshots
-are preserved.
+This document covers voice presence: viewer-scoped `voice.activity` events,
+localized activity notices, optional local sounds, and the
+speaking/muted/sharing/reconnecting indicators shown in the voice room and
+panels. It sits on top of the voice transport (`voice.join` / `voice.leave` /
+`voice.state` / `voice.share` / `voice.signal`), the single-active-room rule, the
+Music Bot, and `voice.room` snapshots.
 
 ## 1. Server event protocol
 
@@ -132,32 +129,17 @@ Implementation: `src/lib/store.ts` (`handleVoiceActivity`,
   authenticated socket user; no client-supplied identity is trusted.
 - Local sound playback never touches the microphone or WebRTC streams.
 
-## 5. Tests
+## 5. Test coverage
 
-- `npm run test:server` — **14 passed, 0 failed**, including
-  `voice_activity_events_scoping_reconnect_and_disconnect`:
-  viewer-scoped events (non-viewers receive nothing), bot exclusion, join /
-  share_started / share_stopped, explicit leave vs. last-socket disconnect
-  (`disconnected` + 30 s reconnect → `reconnected`), scoped `hello.voice` /
-  `voice.room` snapshots, and monotonic `seq` / unique `id`.
-- `node e2e/social.unit.mjs` — sound **141/141** and i18n **105/105** checks
-  include voice action→sound mapping, grouping/dedupe rules, Persian notice
-  strings and dictionary parity.
-- `node e2e/social.e2e.mjs` — **10/10 steps passed**:
-  - self join and leave sounds (`selfJoin`, `selfLeave`) with room tiles;
-  - two rapid remote joins produce two notices but one grouped `voiceJoin`
-    sound;
-  - muted chip and sharing chip presence;
-  - remote share start/stop notices + sounds in English and Persian;
-  - explicit leave notice + `voiceLeave` sound;
-  - WebSocket drop notice (`disconnected`) + `voiceDisconnect` sound;
-  - reconnect within the window notice (`reconnected`) + `voiceReconnect`
-    sound;
-  - no voice sound when the local user is not in the room, while notices still
-    appear.
-  - Remote participants are driven with a real authenticated raw WebSocket
-    client rather than real screen capture/WebRTC; Chromium uses fake media
-    devices for the local UI join. No real microphone or screen capture is used.
+- `npm run test:server` — viewer-scoped `voice.activity` events, bot exclusion,
+  join/share/leave semantics, disconnect/reconnect, snapshot scoping, and event
+  ordering.
+- `node e2e/social.unit.mjs` — voice action-to-sound mapping, grouping/dedupe,
+  Persian notice strings, and dictionary parity.
+- `node e2e/social.e2e.mjs` — browser end-to-end for join/leave/share notices and
+  sounds, grouped remote joins, muted/sharing chips, and disconnect/reconnect
+  notices in English and Persian. Remote participants are driven with a real
+  authenticated WebSocket client; no real microphone or screen capture is used.
 
 ## 6. Known limitations
 
@@ -168,6 +150,5 @@ Implementation: `src/lib/store.ts` (`handleVoiceActivity`,
   not part of message history, search, or the Inbox.
 - The reconnect window is fixed at 30 seconds; reconnecting after that is
   reported as a fresh `joined`.
-- E2E verifies scheduled sound parameters and UI state; real acoustic output
-  and real multi-peer WebRTC media are outside its scope (voice transport
-  itself is covered by existing server/voice tests and prior voice E2E work).
+- Automated tests verify scheduled sound parameters and UI state; real acoustic
+  output and real multi-peer WebRTC media need manual testing on actual devices.
