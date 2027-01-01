@@ -59,8 +59,8 @@ runtime embedded in the Host installer, provided separately for advanced/headles
 
 ## Release assets
 
-The GitHub Releases page for a version contains exactly these five downloadable assets plus
-checksums:
+A version's GitHub Release contains exactly five downloadable assets plus `SHA256SUMS.txt` — six
+files in total:
 
 - `Siow-Host-Setup-x64-<version>.exe`
 - `Siow-Host-Server-<version>-x64.exe`
