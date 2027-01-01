@@ -19,7 +19,7 @@ on desktop and Android.
 | Service | Fallback order | Notes |
 | --- | --- | --- |
 | `messaging` | `wss` → `https` | Real-time WebSocket first; HTTPS request fallback for channel and direct messages when WSS is unavailable/degraded. |
-| `presence` | `wss` → `https` | Presence rides the WebSocket; HTTPS is tracked as the fallback path for the same endpoint (for example reconnect/probe/API activity) while presence updates themselves still arrive over the socket. |
+| `presence` | `wss` only | Presence updates arrive over the WebSocket. HTTPS is tracked separately for reachability and reconnect probing; it does not deliver presence. |
 | `files` | `https` | Uploads/downloads always use the authenticated HTTPS endpoint. |
 | `voice` | WebRTC P2P UDP → WebRTC P2P TCP → TURN UDP → TURN TCP | Direct P2P is preferred. TURN candidates are only usable when a TURN relay is explicitly configured and authorized (see section 6). |
 | `screen` | WebRTC P2P UDP → WebRTC P2P TCP → TURN UDP → TURN TCP | Same media path policy as voice; screen RTP observations are recorded separately. |
@@ -271,13 +271,13 @@ as on desktop.
 
 ## 5. Backward compatibility and safety
 
-- No server API, database schema, wire message type, authentication token,
-  invitation flow, or existing client endpoint is changed by this layer.
-- No certificate validation is disabled, no TLS downgrade is introduced, and
-  plaintext HTTP/WS remains limited to loopback development as before.
+- This layer does not change the server API, database schema, wire message
+  types, authentication tokens, invitation flow, or client endpoints.
+- No certificate validation is disabled and no TLS downgrade is introduced;
+  plaintext HTTP/WS remains limited to loopback development.
 - The self-hosted server still listens on the same configured HTTPS/WSS port
   (default 8787) and does not bind new ports.
-- No cloud deployment code is used, imported or required by these changes.
+- No cloud deployment code is used or required.
 - Observation/event storage is bounded in memory; poll/timer loops stop when
   the app is not in the active session state or is torn down.
 - Android release builds keep R8 minification/shrinking enabled; no new
@@ -302,31 +302,7 @@ UDP relay range) and firewall/router rules. Siow itself does not open or require
 those ports. `turns:` URLs are recommended when TURN control traffic must be
 encrypted; media remains DTLS-SRTP end to end either way.
 
-## 7. Validation status and limitations
-
-Implemented and tested in this workspace:
-
-- TypeScript typecheck and desktop production frontend builds.
-- Desktop unit suites for ATI, Connection Intelligence/report/path-probe logic,
-  security/privacy, ping, quality, social and download behavior (all executed
-  with Node after esbuild bundling).
-- Rust server integration and host/client library tests (unchanged server code,
-  run to confirm integration).
-- Android Kotlin compile, debug APK, signed release APK (R8) and release AAB
-  builds, plus 17 JVM unit tests (`AtiUnitTest`) for the Android ATI mirror,
-  parsers, ICE buffer/gathering and outbox using JUnit 4.
-
-Not performed in this environment (must be verified by a human on hardware):
-
-- No physical Android device or emulator test, no real mobile-network (Wi-Fi ↔
-  cellular, CGNAT, strict firewall) failover test, and no real two-device
-  voice/screen call on Windows + Android.
-- No real public-internet WSS→HTTPS failover or TURN relay test.
-- The desktop Connection Intelligence UI was verified by typecheck/build and
-  unit-level export/privacy tests, not by an interactive browser automation run
-  in this pass.
-
-Operational limitations:
+## 7. Limitations
 
 - A service can only fail over to a supported transport that is actually
   viable. If the endpoint is unreachable over both WSS and HTTPS, or all media
@@ -336,17 +312,21 @@ Operational limitations:
   P2P UDP and TCP will still fail media; Siow cannot create connectivity where
   no permitted path exists.
 - Presence updates require a working WebSocket path to the server; the `https`
-  fallback entry reflects API reachability and reconnect probing, not a new
-  presence push channel.
+  entry reflects API reachability and reconnect probing, not a presence push
+  channel.
 - HTTP/2 negotiation is controlled by the OS/HTTP stack; HTTP/3 is not
   implemented.
-- Support and diagnostics strings are localized in English and Persian; other
-  existing languages keep their prior behavior/fallbacks.
+- Support and diagnostics strings are localized in English and Persian, the two
+  languages Siow ships.
+- Automated tests cover the transport engine, diagnostics logic, and Android
+  mirror. Real-device behavior — physical Android hardware, mobile-network
+  failover, and two-party voice/screen calls across networks — needs manual
+  verification and is not covered by CI.
 
-## 8. Optional changes requiring explicit approval
+## 8. Operator decisions
 
-The following are **not** enabled by this work and need operator approval if
-desired later:
+Siow never does the following on its own. Each is an explicit decision for the
+person operating the host:
 
 - Opening or forwarding TURN/coturn ports (UDP/TCP 3478, TCP 5349, UDP relay
   range) on the host/firewall/router.
