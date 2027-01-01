@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref to check out (defaults to the triggering ref)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -21,9 +28,12 @@ jobs:
   frontend:
     name: Frontend, JS unit tests, and version consistency
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -62,11 +72,14 @@ jobs:
   rust:
     name: Rust tests
     runs-on: windows-latest
+    timeout-minutes: 60
     env:
       CARGO_TERM_COLOR: always
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
@@ -80,9 +93,12 @@ jobs:
   android:
     name: Android JVM tests
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Set up Java
         uses: actions/setup-java@v6
