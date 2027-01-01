@@ -1,12 +1,9 @@
 # Mentions & Typing Indicators
 
-Last updated: 2026-12-22
-
-This document describes the mention autocomplete/rendering work and the
-ephemeral typing indicator system added by the Social Experience & Presence
-work. Both features extend existing Siow systems (the existing `<@user-id>`
-mention syntax, server-side mention resolution, unread/Inbox notifications, and
-the authenticated WebSocket protocol); neither adds a new database table.
+This document describes mention autocomplete and rendering, and the ephemeral
+typing indicator system. Both build on the existing `<@user-id>` mention syntax,
+server-side mention resolution, unread/Inbox notifications, and the authenticated
+WebSocket protocol; neither adds a database table.
 
 ## 1. Mention syntax and parsing
 
@@ -197,22 +194,15 @@ in `mod.rs`, client controller in `src/lib/typing.ts`, UI in
   - names use the current display name with a username fallback; the local
     user and Music Bot are never shown.
 
-## 7. Tests
+## 7. Test coverage
 
-- `node e2e/social.unit.mjs` — mentions **97/97**, typing **80/80**, sound
-  **141/141**, i18n **105/105** checks passed (run 2026-12-22).
-- `npm run test:server` — **14 passed, 0 failed**, including
-  `typing_indicators_permissions_expiry_and_rate_limit` (permissions,
-  non-text rejection, channel-scoped broadcast, rate limit, expiry, disconnect
-  cleanup) and `voice_activity_events_scoping_reconnect_and_disconnect`.
-- `node e2e/social.e2e.mjs` — **10/10 steps passed** against the built host
-  frontend, the real debug server and Chromium: mention autocomplete
-  (listbox, keyboard wrap, Escape, Tab/Enter/mouse insertion, Persian filter,
-  email safety), rendering (current display names, legacy mentions, unknown id
-  fallback, HTML safety, user card), reply preview and search highlight, Inbox
-  mention preview/jump, permission-scoped candidates (`vip` hidden from Bob),
-  channel-scoped typing, 1/2/3+ users in English and Persian, self exclusion,
-  send-stop, server lease expiry, and Persian RTL layout.
+- `node e2e/social.unit.mjs` — mention parsing/rendering, typing state, and
+  English/Persian string checks.
+- `npm run test:server` — typing permissions, non-text rejection, channel-scoped
+  broadcast, rate limit, expiry, and disconnect cleanup.
+- `node e2e/social.e2e.mjs` — browser end-to-end against a real server:
+  autocomplete, rendering, Inbox jump, permission-scoped candidates, channel-scoped
+  typing in English and Persian, and RTL layout.
 
 ## 8. Known limitations
 
